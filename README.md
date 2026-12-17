@@ -1,161 +1,40 @@
 # AI Agents API
 
-A FastAPI-based API for AI agents with OpenAI integration.
+A small FastAPI app that serves AI agents over HTTP, with one example agent that searches the web using OpenAI and DuckDuckGo.
 
-## Prerequisites
+- For Python developers who want a starting point for putting agents behind an API.
+- Built with FastAPI, uvicorn and [phidata](https://github.com/phidatahq/phidata).
 
-- Python 3.10 or higher
-- [Poetry](https://python-poetry.org/docs/#installation)
+Status: experiment, not maintained.
 
-## Setup
+## Quick start
 
-1. Install poetry:
+Needs Python 3.10+ and [Poetry](https://python-poetry.org/docs/#installation).
+
 ```bash
-curl -sSL https://install.python-poetry.org | python3 -
-```
-
-2. Verify Python version (must be 3.10 or higher):
-```bash
-python --version
-```
-
-3. Create environment file:
-```bash
-cp .env.example .env
-```
-
-4. Add your OpenAI API key to `.env`:
-```bash
-OPENAI_API_KEY=your_api_key_here
-```
-
-5. Install dependencies:
-```bash
+cp .env.example .env          # then set OPENAI_API_KEY in .env
 poetry install
-```
-
-6. Run the application:
-```bash
 poetry run python3 -m src.main
 ```
 
-The API will be running on `http://0.0.0.0:8080`. You can access the interactive API documentation at `http://0.0.0.0:8080/docs`.
+The API runs on port 8080.
+Open `http://localhost:8080/docs` for the interactive API docs.
 
-## Development Guide
+## Usage
 
-### Project Structure
-```
-ai-agents-api/
-├── src/
-│   ├── fastapi/
-│   │   ├── client.py        # FastAPI app configuration
-│   │   └── example_route.py # Example route implementations
-│   ├── config.py            # Environment configuration
-│   └── main.py             # Application entry point
-├── .env                    # Environment variables (git-ignored)
-├── .env.example           # Template for environment variables
-└── pyproject.toml         # Poetry dependencies
-```
+Example endpoints:
 
-### Adding New Routes
+- `GET /example/param/{param}`: path parameter example.
+- `GET /example/param?query=...`: query parameter example.
+- `GET /example/web_agent?prompt=...`: asks a web search agent (gpt-4o with DuckDuckGo) and returns its answer with sources.
 
-1. Create a new route file in `src/fastapi/`:
-```python
-from fastapi import APIRouter, HTTPException
+To add your own endpoints, create a router in `src/fastapi/` and register it in `src/main.py`.
+See the [development guide](docs/development.md).
 
-router = APIRouter(prefix="/your-endpoint", tags=["Your Tag"])
+### Docker
 
-@router.get("/")
-async def get_example():
-    return {"message": "Hello World"}
-```
+The `Dockerfile` has a `runtime` target that starts the API and a `test` target that runs pytest.
 
-2. Register the route in `main.py`:
-```python
-from src.fastapi.your_route import router as your_router
+## Docs
 
-def main():
-    fast_api_client.add_route(your_router)
-```
-
-### Environment Variables
-
-1. Add new variables to `.env.example`:
-```plaintext
-OPENAI_API_KEY=your_api_key_here
-NEW_VARIABLE=default_value
-```
-
-2. Add the variable to `src/config.py`:
-```python
-NEW_VARIABLE = os.getenv("NEW_VARIABLE")
-```
-
-3. Use in your code:
-```python
-from src.config import NEW_VARIABLE
-```
-
-### API Documentation
-
-The API uses FastAPI's automatic documentation generation. You can access:
-- Swagger UI: `http://0.0.0.0:8080/docs`
-- ReDoc: `http://0.0.0.0:8080/redoc`
-
-### Example Endpoints
-
-The project includes example endpoints demonstrating different FastAPI features:
-
-1. Path Parameters:
-```python
-@router.get("/param/{param}")
-async def get_example(param: str):
-    return {"message": f"Hello, {param}!"}
-```
-
-2. Query Parameters:
-```python
-@router.get("/param")
-async def get_examples(query: Optional[str] = Query(None)):
-    return {"message": f"Hello, {query}!"}
-```
-
-3. AI Agent Integration:
-```python
-@router.get("/web_agent")
-async def get_web_agent(prompt: str):
-    # See example_route.py for full implementation
-```
-
-## Additional Resources
-
-- [FastAPI Documentation](https://fastapi.tiangolo.com/)
-  - [Path Parameters](https://fastapi.tiangolo.com/tutorial/path-params/)
-  - [Query Parameters](https://fastapi.tiangolo.com/tutorial/query-params/)
-  - [Request Body](https://fastapi.tiangolo.com/tutorial/body/)
-  - [Dependencies](https://fastapi.tiangolo.com/tutorial/dependencies/)
-
-- [Poetry Documentation](https://python-poetry.org/docs/)
-  - [Managing Dependencies](https://python-poetry.org/docs/managing-dependencies/)
-  - [Configuration](https://python-poetry.org/docs/configuration/)
-
-## Development
-
-### Creating a New Project
-To create a new poetry project:
-```bash
-poetry new ai-agents-api
-```
-
-### Adding Dependencies
-To add new dependencies:
-```bash
-poetry add fastapi
-poetry add uvicorn
-poetry add phidata openai duckduckgo-search
-```
-
-### Running Tests
-```bash
-poetry run pytest
-```
+- [Development guide](docs/development.md): project layout, adding routes, environment variables, example code
